@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Research Agent</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #0f1117;
+        color: #f5f5f5;
+        display: flex;
+        justify-content: center;
+        padding: 40px 20px;
+      }
+      .card {
+        width: min(760px, 100%);
+        background: #181b24;
+        border: 1px solid #2b3040;
+        border-radius: 16px;
+        padding: 28px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 28px;
+      }
+      .sub {
+        color: #9da4b5;
+        margin-bottom: 24px;
+      }
+      textarea {
+        width: 100%;
+        height: 90px;
+        resize: vertical;
+        padding: 14px;
+        border-radius: 10px;
+        border: 1px solid #343a4c;
+        background: #10131a;
+        color: white;
+        font-size: 15px;
+        outline: none;
+      }
+      button {
+        margin-top: 12px;
+        padding: 11px 18px;
+        border: 0;
+        border-radius: 9px;
+        background: #6c63ff;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+      }
+      button:hover {
+        opacity: 0.9;
+      }
+      .section {
+        margin-top: 24px;
+        padding: 18px;
+        background: #11141b;
+        border-radius: 12px;
+        border: 1px solid #292e3b;
+      }
+      .section h2 {
+        font-size: 16px;
+        margin-top: 0;
+      }
+      .status {
+        color: #8fd694;
+      }
+      #question {
+        color: #cbd0dc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>🔎 AI Research Agent</h1>
+      <div class="sub">Autonomous web research powered by LangChain + Groq</div>
+
+      <textarea
+        id="question"
+        placeholder="What do you want me to research?"
+      ></textarea>
+      <button onclick="startResearch()">Start Research</button>
+
+      <div class="section">
+        <h2>🤖 Agent Status</h2>
+        <div id="status" class="status">Ready to research</div>
+      </div>
+
+      <div class="section">
+        <h2>📄 Research Report</h2>
+        <div id="report">Your research results will appear here.</div>
+      </div>
+    </div>
+
+    <script>
+      async function startResearch() {
+        const question = document.getElementById("question").value.trim();
+        const status = document.getElementById("status");
+        const report = document.getElementById("report");
+
+        if (!question) {
+          report.textContent = "Please enter a research question.";
+          return;
+        }
+
+        status.textContent = "🔎 Agent is researching...";
+        report.textContent = "Searching the web and analyzing sources...";
+
+        try {
+          const response = await fetch("/research", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              question: question,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (data.error) {
+            throw new Error(data.error);
+          }
+
+          status.textContent = "✅ Research completed";
+
+          report.innerHTML = data.result.replace(/\n/g, "<br>");
+        } catch (error) {
+          status.textContent = "❌ Research failed";
+          report.textContent = error.message;
+        }
+      }
+    </script>
+  </body>
+</html>

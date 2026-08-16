@@ -53,21 +53,17 @@ agent = create_agent(
     """,
 )
 
-question = input("\n🔎 What do you want me to research? ")
 
-print("\n🤖 Research Agent is working...\n")
+def research(question):
+    result = agent.invoke({"messages": [{"role": "user", "content": question}]})
 
-result = agent.invoke({"messages": [{"role": "user", "content": question}]})
+    return result["messages"][-1].content
 
-print("\n========== AGENT ACTIVITY ==========\n")
 
-for message in result["messages"]:
-    print(f"Type: {message.type}")
+# Allows terminal testing
+if __name__ == "__main__":
+    question = input("\n🔎 What do you want me to research? ")
 
-    if message.type == "tool":
-        print(f"Tool used: {message.name}")
-        print("Tool returned research data.\n")
+    print("\n🤖 Research Agent is working...\n")
 
-print("\n========== RESEARCH REPORT ==========\n")
-
-print(result["messages"][-1].content)
+    print(research(question))
